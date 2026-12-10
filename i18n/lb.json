@@ -85,6 +85,7 @@
 	"admin.manage-participants.table.action": "Aktioun",
 	"admin.manage-participants.no-role-badge": "Keng Roll",
 	"admin.manage-participants.no-participants": "Keng Participantë fonnt.",
+	"admin.manage-participants.error.invalid-edit": "Ongültegen Numm, E-Mail oder Roll.",
 	"admin.manage-participants.progress.close": "Zoumaachen",
 	"admin.email-logs.filter.event-label": "Evenement",
 	"admin.email-logs.filter.all-events": "All Evenementer",
