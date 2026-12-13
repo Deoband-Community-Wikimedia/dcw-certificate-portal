@@ -89,6 +89,7 @@
 	"page.success.add-linkedin": "Button text to add credential to LinkedIn",
 	"page.success.post-linkedin": "Button text to share on LinkedIn feed",
 	"footer.blurb": "Footer blurb description about the organization.",
+	"footer.blurb-generic": "Footer text for a community that has not written its own description. Contains {org} placeholder replaced with the community name.",
 	"admin.common.nav.dashboard": "Navbar link back to the admin dashboard, shown on every admin page.",
 	"admin.common.nav.manage-users": "Navbar link to the admin-user management page.",
 	"admin.common.nav.logout": "Navbar link to log the admin out.\n\n{{Identical|Logout}}",

@@ -1,31 +1,126 @@
-# Adapting the Portal for Your Organization
+# White-Labeling and Onboarding Guide
 
-The **DCW Digital Certification Portal** is built to be a fully adaptable, white-label solution. Any community, educational institution, or Wikimedia affiliate can fork this repository and instantly customize it for their own brand—**without writing any HTML or PHP code**, and **without causing merge conflicts** when pulling future updates.
+This portal can carry more than one brand. There are two ways to use it, and they are set
+up differently:
 
-Follow these 5 simple steps to adopt the portal for your organization:
+| | **A. Join an existing portal** | **B. Run your own install (fork)** |
+|---|---|---|
+| For | A community that wants certificates without hosting anything | A chapter or institution that wants its own domain, database and mail |
+| Who does the work | A super admin of that portal, then your own admin | You |
+| Where branding lives | The database, edited in the admin panel | `.env`, `i18n/en.json` and `assets/` on your server |
+| Code changes needed | None | None |
 
----
-
-## 0. Install Dependencies
-
-Before configuring your portal, you must install the required PHP libraries (like the `.env` parser).
-
-1. Ensure you have [Composer](https://getcomposer.org/) installed on your server.
-2. Run the following command in the root of your project:
-   ```bash
-   composer install
-   ```
+Read the section that matches you, then the shared reference at the end.
 
 ---
 
-## 1. Customizing Links (The `.env` File)
+## How branding is split
 
-To ensure you can pull upstream updates without merge conflicts, all organization-specific URLs are decoupled from the user interface. 
+Every public page shows branding from one of two places. Knowing which is which explains
+nearly every "why does it still say DCW?" question.
 
-Create a `.env` file in the root of your project and configure your organization's links:
+**Per organization (database).** Edited by an organization admin under **Organization** in
+the admin panel. Each organization has its own:
+
+| Setting | Shown on |
+|---|---|
+| Name | Page title, header, copyright line, emails |
+| Logo | Header, footer, browser tab |
+| Mission statement (bio) | Footer description |
+| Social links (LinkedIn, X, Facebook, Instagram, YouTube, GitHub) | Footer icons |
+| Contact email | "Contact" link in the footer |
+| Cover banner, Meta-Wiki, Telegram, X links | Community hub page (`/c/<slug>`) |
+
+**Per deployment (`.env` and `i18n/en.json`).** One value for the whole install. These
+describe the **default organization**, which is organization ID 1 and the portal at `/`:
+
+`ORG_NAME`, all `ORG_URL_*` links, `site.name` and `footer.blurb` in `i18n/en.json`, and
+the fallback logo `assets/DCW_logo.png`.
+
+**The rule:** an organization other than ID 1 never shows the deployment values on its
+footer or header links. Its header brand links to its own community page, and the
+"About" and "Programs" links are hidden. If it has not filled in a field, that part is left out (or shown
+neutrally), not filled with the default organization's text.
+
+"Powered by DCW Certificate Engine" in the footer is the same for everyone. It credits the
+open-source project and should stay.
+
+---
+
+## A. Join an existing portal (onboarding)
+
+### Super admin: add the organization
+
+1. Sign in and open **Organizations**.
+2. Enter the organization's name and the email address of its lead, then create it.
+   The portal creates the organization and emails the lead an invitation. The link works
+   for 48 hours; use **Resend invite** if it expires.
+3. Tell the lead what to fill in (next section). Until they do, the community page works
+   but is bare: no logo, no description, no social icons.
+
+### Organization admin: complete the profile
+
+1. Open the invitation email and choose a password.
+2. Open **Organization** and fill in, in this order:
+   1. **Logo.** PNG, JPEG or WebP, up to 2 MB. SVG is refused on purpose.
+   2. **Name, slug and certificate code.** The slug is the web address (`/c/<slug>`). The
+      certificate code prefixes certificate IDs (for example `WMSP`). Choose both now;
+      changing them later breaks links you have already shared.
+   3. **Contact email.** Shown as the footer's "Contact" link.
+   4. **Social links.** Full `https://` URLs. Leave a platform empty to hide its icon.
+   5. **Mission statement.** Up to 500 characters. It becomes the footer description.
+   6. **Cover banner** and the Meta-Wiki, Telegram and X links, if you have them.
+3. Open your community page at `/c/<slug>` in a private window and check the header,
+   footer, logo and links. Everything you see should be yours.
+4. Create your first event and a test participant, and open the certificate link, before
+   announcing anything.
+
+### Onboarding checklist
+
+- [ ] Organization created, lead invited
+- [ ] Invitation accepted, password set
+- [ ] Logo uploaded
+- [ ] Name, slug and certificate code final
+- [ ] Contact email set
+- [ ] Mission statement written
+- [ ] Social links added
+- [ ] `/c/<slug>` checked in a private window
+- [ ] Test event issued and its certificate opened
+
+---
+
+## B. Run your own install (fork)
+
+### 1. Get the code and dependencies
+
+```bash
+git clone https://github.com/<you>/dcw-certificate-portal.git
+cd dcw-certificate-portal
+composer install
+```
+
+### 2. Database
+
+Create an empty MySQL or MariaDB database and import `database.sql`. This creates the
+tables, a default super admin, and **organization ID 1** named "Deoband Community
+Wikimedia". Rename it to your organization in step 5.
+
+### 3. Configuration
+
+```bash
+cp config.example.php config.php
+cp .env.example .env
+```
+
+Fill in `.env`. The settings that describe **your** organization:
 
 ```env
-# Core Links
+# Public address of this install (no trailing slash). Required in production.
+PORTAL_BASE_URL="https://certificates.example.org"
+
+ORG_NAME="Wikimedia España"
+
+# Core links
 ORG_URL_HOME="https://wikimedia.es/"
 ORG_URL_ABOUT="https://wikimedia.es/Acerca"
 ORG_URL_PROGRAMS="https://wikimedia.es/Programas"
@@ -33,14 +128,14 @@ ORG_URL_PARTNERSHIPS="https://wikimedia.es/Socios"
 ORG_URL_NEWS="https://wikimedia.es/Noticias"
 ORG_URL_VISION="https://wikimedia.es/Vision"
 
-# Support Links
+# Footer links
 ORG_URL_SUBSCRIBE="https://wikimedia.es/Suscribir"
 ORG_URL_MEMBERSHIP="https://wikimedia.es/Membresia"
 ORG_URL_POLICY="https://wikimedia.es/Politica"
 ORG_URL_CONTACT="https://wikimedia.es/Contacto"
 ORG_EMAIL_MODERATOR="moderator@wikimedia.es"
 
-# Social Links
+# Social links
 ORG_URL_MASTODON="https://mastodon.social/@yourorg"
 ORG_URL_FACEBOOK="https://facebook.com/yourorg"
 ORG_URL_INSTAGRAM="https://instagram.com/yourorg"
@@ -49,62 +144,94 @@ ORG_URL_TWITTER="https://twitter.com/yourorg"
 ORG_URL_YOUTUBE="https://youtube.com/@yourorg"
 ```
 
-The portal will automatically inject these URLs into the navigation bar, footer, and verification error emails.
+The same file holds the database login (`DB_*`), mail (`SMTP_*`), and
+`SUPER_ADMIN_PASSCODE`. See `.env.example`.
 
----
+> Keep your own links in `.env`, never in PHP files. Then `git pull` from upstream does
+> not conflict with your changes.
 
-## 2. Branding (Logo & Name)
+### 4. Name, footer text and logo
 
-### The Logo
-Navigate to the `assets/` directory and replace the default logo:
-1. Delete `assets/DCW_logo.png`.
-2. Upload your own organization's logo.
-3. **Important:** Name your file exactly `DCW_logo.png` so the UI picks it up automatically (or manually update the path in `index.php`, `verify.php`, and `success.php`).
-
-### The Organization Name & Footer Text
-The organization name and footer description are powered by the translation engine.
-Open `i18n/en.json` and update the following keys:
+**Text.** Edit `i18n/en.json`:
 
 ```json
 "site.name": "Wikimedia España",
 "footer.blurb": "Wikimedia España is an independent local chapter of the Wikimedia Foundation..."
 ```
 
----
+Other languages fall back to English for any key they do not translate. If you ship a
+translated bundle, update `footer.blurb` and `site.name` there too, or visitors who use
+that language will still read the original organization's text.
 
-## 3. Changing the Default Language
+**Logo.** Replace `assets/DCW_logo.png` with your own, keeping the file name. This is the
+fallback used whenever an organization has no uploaded logo, so it is what your root
+portal shows until you upload one in the admin panel.
 
-If your primary audience does not speak English, you can change the default portal language so users don't have to manually select it.
+### 5. Make organization ID 1 yours
 
-1. Create a translation bundle for your language (e.g., `i18n/es.json`). *(See `i18n/README.md` for instructions)*
-2. Open `helpers/i18n.php`.
-3. Update the `I18N_DEFAULT_LANG` constant to your language code:
+Sign in at `/admin/login.php` (default `admin` / `password123`, **change it immediately**
+under **Manage Users**), open **Organization** and set organization 1's name, logo,
+contact email, social links and mission statement. Anything you fill in here takes
+priority over the `.env` defaults on the public footer. Anything you leave empty falls
+back to `.env`.
+
+### 6. Default language
+
+To change the language new visitors see, add your bundle (see
+[i18n/README.md](i18n/README.md)), then in `helpers/i18n.php` set:
 
 ```php
-// Change 'en' to your language code
-define('I18N_DEFAULT_LANG', 'es'); 
+define('I18N_DEFAULT_LANG', 'es');
 ```
 
-The portal will now instantly load in your chosen language for all new visitors.
+### 7. Permissions and production
+
+Make `uploads/` writable (`chmod -R 755 uploads/`). Block public access to `.env`,
+`config.php` and `vendor/` as described in the README's **Production Security** section.
+
+### 8. Launch checklist
+
+- [ ] `composer install` done, `.env` and `config.php` created
+- [ ] `database.sql` imported
+- [ ] Default `admin` password changed, `SUPER_ADMIN_PASSCODE` changed
+- [ ] `PORTAL_BASE_URL` set
+- [ ] `ORG_*` values and `i18n/en.json` describe your organization, not DCW
+- [ ] `assets/DCW_logo.png` replaced
+- [ ] Organization 1 profile filled in
+- [ ] Test email sent from the admin panel
+- [ ] Test event issued; certificate downloaded and verified
 
 ---
 
-## 4. Setup Database & Mailing
+## Reference
 
-Finish up by configuring the standard application secrets in your `.env` file:
+### Where is the default organization's name used?
 
-```env
-# Database Credentials
-DB_HOST="localhost"
-DB_NAME="certificate_system"
-DB_USER="root"
-DB_PASS="your_secure_password"
+`ORG_NAME` and `site.name` are used where no single organization is in scope, such as the
+sender name on system emails and pages that are not tied to an organization.
 
-# SMTP for Email Delivery
-SMTP_HOST="smtp.mailtrap.io"
-SMTP_USER="your_smtp_user"
-SMTP_PASS="your_smtp_pass"
-SMTP_PORT="2525"
-```
+### Known limits
 
-🎉 **That's it! Your white-labeled certification portal is ready to launch.**
+These pages still use the **deployment** branding (default organization logo, name and
+links) for every organization. They are the next candidates for per-organization
+branding:
+
+- Certificate verification page (`verify.php`)
+- Claim success page (`success.php`)
+- Admin panel header logo
+- Email footers, which use `ORG_NAME` and `ORG_URL_HOME`
+
+If you run a single organization this changes nothing for you. If you host several, expect
+visitors to see the default organization's header and footer on those pages.
+
+### "It still says DCW" troubleshooting
+
+| What you see | Cause | Fix |
+|---|---|---|
+| Wrong description in the footer | Mission statement empty | Fill in the mission statement under **Organization**. A fork should also edit `footer.blurb` |
+| Wrong or missing social icons | No social links saved | Add them under **Organization** |
+| No Subscribe or Membership links | Intended: only the default organization has them | Only the contact link is shown for other organizations |
+| No "About" or "Programs" link in the header | Intended for organizations other than ID 1 | Link to those pages from your mission statement or website |
+| DCW logo in header | No logo uploaded | Upload one under **Organization** |
+| DCW header on a certificate or success page | Known limit above | Not yet per-organization |
+| Old text after editing `en.json` | A translated bundle is being served | Update that language's bundle as well |

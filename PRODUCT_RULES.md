@@ -28,6 +28,10 @@ There are two admin roles:
 - An organization admin edits their own hub profile (cover banner, bio, Meta-Wiki,
   Telegram and X links) from the **"Organization"** tab. Banners must be JPEG, PNG or WebP
   (no SVG), and links must be `http` or `https`.
+- Public pages show the viewed organization's own branding. An organization other than ID 1
+  never shows the default organization's footer description, social links or Subscribe /
+  Membership links; a field it has not filled in is left out. Only ID 1 falls back to the
+  `.env` / `i18n` defaults. See [WHITE_LABELING.md](WHITE_LABELING.md).
 
 ## Participants
 

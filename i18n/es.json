@@ -87,6 +87,7 @@
 	"page.success.add-linkedin": "Añadir al perfil de LinkedIn",
 	"page.success.post-linkedin": "Publicar en LinkedIn",
 	"footer.blurb": "Deoband Community Wikimedia es un afiliado independiente de la Fundación Wikimedia con un enfoque en la academia y la erudición musulmana global.",
+  "footer.blurb-generic": "{org} emite certificados digitales a través de este portal.",
 	"admin.common.nav.dashboard": "Panel",
 	"admin.common.nav.manage-users": "Gestionar usuarios",
 	"admin.common.nav.logout": "Cerrar sesión",
