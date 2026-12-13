@@ -309,8 +309,9 @@ if (!function_exists('sendCertificateOtpEmail')) {
         }
 
         $portalUrl = adminPortalBaseUrl();
-        $orgName = !empty($org['name']) ? $org['name'] : (defined('ORG_NAME') && ORG_NAME !== '' ? ORG_NAME : __('site.name'));
-        $logoUrl = !empty($org['logo_path']) ? $portalUrl . '/' . $org['logo_path'] : $portalUrl . '/assets/DCW_logo.png';
+        $brand = org_email_branding($org, $portalUrl, __DIR__ . '/..');
+        $orgName = $brand['name'];
+        $logoUrl = $brand['logo_url'];
 
         $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
 
@@ -352,7 +353,9 @@ if (!function_exists('sendCertificateOtpEmail')) {
             <body>
                 <div class="email-wrapper">
                     <div class="email-header">
-                        <img src="' . htmlspecialchars($logoUrl) . '" alt="' . htmlspecialchars($orgName) . ' Logo">
+                        ' . ($logoUrl
+                            ? '<img src="' . htmlspecialchars($logoUrl) . '" alt="' . htmlspecialchars($orgName) . ' Logo">'
+                            : '<span style="color: #ffffff; font-size: 22px; font-weight: 700;">' . htmlspecialchars($orgName) . '</span>') . '
                     </div>
                     <div class="email-body">
                         <h1>' . htmlspecialchars(__('email.otp.heading', ['name' => $fullName])) . '</h1>

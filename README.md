@@ -27,7 +27,7 @@ This portal is built to be instantly adaptable by other Wikimedia chapters, educ
 - **Join an existing portal:** a super admin adds your organization from the **"Organizations"** tab and invites your first admin by email. You get your own community hub, events and admins, with nothing to install.
 - **Run your own install:** we have decoupled all organization-specific assets so you can fork and use this software without dealing with messy merge conflicts.
 
-- **[How to White-Label for your Organization](WHITE_LABELING.md)**: A simple 4-step guide on configuring your custom URLs, changing the logo, and setting the default language.
+- **[How to White-Label for your Organization](WHITE_LABELING.md)**: How to onboard a community onto an existing portal, or fork and brand your own install (links, logo, footer text, language), with checklists.
 - **[Translation & i18n Guide](i18n/README.md)**: A complete guide on how to add a new language bundle to the portal (fully compatible with Translatewiki.net).
 ---
 

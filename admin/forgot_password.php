@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($identifier === '') {
             $error = __('admin.forgot-password.error.empty-identifier');
         } else {
-            $stmt = $pdo->prepare("SELECT id, username, email FROM admin_users WHERE username = ? OR email = ?");
+            $stmt = $pdo->prepare("SELECT id, username, email, role, organization_id FROM admin_users WHERE username = ? OR email = ?");
             $stmt->execute([$identifier, $identifier]);
             $admin = $stmt->fetch();
 
@@ -90,7 +90,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $resetUrl = adminPortalBaseUrl() . '/admin/forgot_password.php?token=' . urlencode($token);
                 // Best-effort send; we still show the generic message regardless of the result.
-                sendAdminResetEmail($admin['email'], $admin['username'], $resetUrl, $pdo);
+                $adminOrg = ($admin['role'] ?? '') === 'super_admin' ? null : get_organization($pdo, (int)($admin['organization_id'] ?? 0));
+                sendAdminResetEmail($admin['email'], $admin['username'], $resetUrl, $pdo, $adminOrg);
                 logResetAudit($pdo, 'Password Reset Requested', $admin['username']);
             }
 

@@ -242,8 +242,9 @@ $issueMonth = date('n', strtotime($issueSource));
 
 $eventOrg = get_organization($pdo, (int)($certData['organization_id'] ?? 1));
 $organizationId = !empty($eventOrg['linkedin_org_id']) ? $eventOrg['linkedin_org_id'] : '92536649';
-$orgName = !empty($eventOrg['name']) ? $eventOrg['name'] : (defined('ORG_NAME') && ORG_NAME !== '' ? ORG_NAME : __('site.name'));
-$orgUrl = !empty($eventOrg['home_url']) ? $eventOrg['home_url'] : (defined('ORG_URL_HOME') ? ORG_URL_HOME : 'https://dcwwiki.org/');
+$brand = org_email_branding($eventOrg, $portalUrl, __DIR__);
+$orgName = $brand['name'];
+$orgUrl = $brand['home_url'];
 
 $linkedInAddUrl = "https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name={$eventName}&organizationId={$organizationId}&issueYear={$issueYear}&issueMonth={$issueMonth}&certUrl=" . urlencode($verifyUrl) . "&certId=" . urlencode($certId);
 
@@ -261,9 +262,7 @@ try {
     $mail->SMTPSecure = $_ENV['SMTP_SECURE'];
     $mail->Port = $_ENV['SMTP_PORT'];
 
-    $logoUrl = !empty($eventOrg['logo_path']) && file_exists(__DIR__ . '/' . $eventOrg['logo_path'])
-        ? $portalUrl . '/' . ltrim($eventOrg['logo_path'], '/')
-        : (file_exists(__DIR__ . '/assets/logo.png') ? $portalUrl . '/assets/logo.png' : $portalUrl . '/assets/DCW_logo.png');
+    $logoUrl = $brand['logo_url'];
 
     $mail->setFrom($_ENV['SMTP_USER'], $orgName);
     $mail->addAddress($recipientEmail, $fullName);
@@ -304,7 +303,9 @@ try {
     <body>
         <div class="email-wrapper">
             <div class="email-header">
-                <img src="' . htmlspecialchars($logoUrl) . '" alt="' . htmlspecialchars($orgName) . ' Logo">
+                ' . ($logoUrl
+                            ? '<img src="' . htmlspecialchars($logoUrl) . '" alt="' . htmlspecialchars($orgName) . ' Logo">'
+                            : '<span style="color: #ffffff; font-size: 22px; font-weight: 700;">' . htmlspecialchars($orgName) . '</span>') . '
             </div>
             <div class="email-body">
                 <h1>' . htmlspecialchars(__('email.certificate.heading', ['name' => $fullName])) . '</h1>

@@ -337,13 +337,12 @@ if ($targetOrg && !$hubNotFound && !$eventNotFound) {
 }
 
 // Page branding values
-$currentOrgName = $targetOrg['name'] ?? __('site.name');
-$currentOrgLogo = !empty($targetOrg['logo_path']) && file_exists($targetOrg['logo_path'])
-    ? $basePath . '/' . $targetOrg['logo_path']
-    : $basePath . '/assets/DCW_logo.png';
-$currentOrgUrl = (!empty($targetOrg['home_url']) && function_exists('org_is_http_url') && org_is_http_url($targetOrg['home_url']))
-    ? $targetOrg['home_url']
-    : ORG_URL_HOME;
+$branding = org_page_branding($targetOrg ?: null, $basePath, __DIR__);
+// The home page header only carries the About and Programs links.
+$branding['nav'] = array_values(array_filter($branding['nav'], fn($n) => in_array($n[0], ['about', 'programs'], true)));
+$currentOrgName = $branding['name'];
+$currentOrgLogo = $branding['logo'];
+$currentOrgUrl = $branding['url'];
 
 $targetOrgBanner = null;
 if (!empty($targetOrg['cover_banner_path']) && (file_exists($targetOrg['cover_banner_path']) || file_exists(__DIR__ . '/' . $targetOrg['cover_banner_path']))) {
@@ -1063,8 +1062,7 @@ if ($isDirectEventClaim && $directEvent) {
                         </ul>
                     </div>
                 <?php endif; ?>
-                <a href="<?= ORG_URL_ABOUT ?>" target="_blank"><?= __e('nav.about') ?></a>
-                <a href="<?= ORG_URL_PROGRAMS ?>" target="_blank"><?= __e('nav.programs') ?></a>
+                <?= org_nav_html($branding) ?>
                 <a href="<?= $basePath ?>/admin/login.php"><?= __e('admin.login.page-title') ?></a>
             </nav>
             <?php i18n_lang_switcher(); ?>
@@ -1216,7 +1214,7 @@ if ($isDirectEventClaim && $directEvent) {
                                 $isCurrent = ($targetOrg && (int)$targetOrg['id'] === (int)$comm['id'] && !$isDirectEventClaim);
                                 $commLogo = (!empty($comm['logo_path']) && (file_exists($comm['logo_path']) || file_exists(__DIR__ . '/' . $comm['logo_path'])))
                                     ? $basePath . '/' . ltrim($comm['logo_path'], '/')
-                                    : $basePath . '/assets/DCW_logo.png';
+                                    : (org_is_default($comm) ? $basePath . '/assets/DCW_logo.png' : org_placeholder_logo((string)$comm['name']));
                                 $evCount = (int)($comm['event_count'] ?? 0);
                             ?>
                             <a href="<?= htmlspecialchars($commUrl) ?>" class="community-nav-btn <?= $isCurrent ? 'active' : '' ?>" title="<?= htmlspecialchars($comm['name']) . ($evCount > 0 ? ' (' . $evCount . ' ' . __e('hub.events') . ')' : '') ?>">
@@ -1395,43 +1393,7 @@ if ($isDirectEventClaim && $directEvent) {
     </div>
 
     <!-- Unified Footer -->
-    <footer class="site-footer">
-        <div class="footer-container">
-            <div class="footer-brand">
-                <img src="<?= htmlspecialchars($currentOrgLogo) ?>" alt="Logo" class="footer-logo">
-                <div class="footer-blurb">
-                    <?= __e('footer.blurb') ?>
-                </div>
-            </div>
-            <div class="footer-middle">
-                <div class="footer-socials">
-                    <a href="<?= ORG_URL_MASTODON ?>" target="_blank" title="Follow us on Mastodon">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-4.96C14.94.003 12 .003 12 .003s-2.94 0-5.964.35C3.352.703 1.085 2.735.736 5.313.382 7.912.35 10.825.35 12c0 1.175.032 4.088.386 6.687.35 2.578 2.617 4.61 5.304 4.96 3.023.35 5.96.35 5.96.35s2.937 0 5.96-.35c2.687-.35 4.954-2.735 5.304-4.96.354-2.6.386-5.512.386-6.687 0-1.175-.032-4.088-.386-6.687zM17.42 16.295h-2.316v-6.398c0-1.298-.553-1.956-1.656-1.956-1.22 0-1.83.79-1.83 2.37v3.473H9.3v-3.473c0-1.58-.61-2.37-1.83-2.37-1.103 0-1.656.658-1.656 1.956v6.398H3.502v-6.398c0-2.368 1.517-3.565 3.966-3.565 1.442 0 2.54.55 3.25 1.626L12 9.548l1.282-1.616c.71-1.077 1.808-1.626 3.25-1.626 2.45 0 3.966 1.197 3.966 3.565v6.398z"/></svg>
-                    </a>
-                    <a href="<?= ORG_URL_FACEBOOK ?>" target="_blank" title="Follow us on Facebook">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c4.56-.93 8-4.96 8-9.75z"/></svg>
-                    </a>
-                    <a href="<?= ORG_URL_INSTAGRAM ?>" target="_blank" title="Follow us on Instagram">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-                    </a>
-                    <a href="<?= ORG_URL_LINKEDIN ?>" target="_blank" title="Follow us on LinkedIn">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-                    </a>
-                </div>
-                <div class="footer-links">
-                    <a href="<?= ORG_URL_SUBSCRIBE ?>" target="_blank"><?= __e('footer.link.subscribe') ?></a>
-                    <a href="<?= ORG_URL_MEMBERSHIP ?>" target="_blank"><?= __e('footer.link.membership') ?></a>
-                    <a href="<?= ORG_URL_CONTACT ?>" target="_blank"><?= __e('footer.link.contact') ?></a>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                &copy; <?= date('Y') ?> <a href="<?= htmlspecialchars($currentOrgUrl) ?>" target="_blank"><?= htmlspecialchars($currentOrgName) ?></a>. All Rights Reserved.<br>
-                <span style="font-size: 12px; opacity: 0.7; display: block; margin-top: 8px;">
-                    Powered by <a href="https://github.com/Deoband-Community-Wikimedia/dcw-certificate-portal" target="_blank" style="color: inherit; text-decoration: underline;">DCW Certificate Engine</a>
-                </span>
-            </div>
-        </div>
-    </footer>
+    <?= org_footer_html($branding) ?>
 
     <script>
     document.addEventListener('DOMContentLoaded', function () {

@@ -64,7 +64,7 @@ if (!function_exists('org_validate_profile')) {
      * Validate and normalise the organization profile form.
      *
      * @param array $input Raw form fields: name, slug, cert_code, contact_email,
-     *                     social_<platform>.
+     *                     home_url, about_url, social_<platform>.
      * @return array{0: array<string,string>, 1: array<string,mixed>}
      *         [errors, clean]. `errors` maps a field name to an error code
      *         (the suffix of an admin.org-settings.error.* i18n key);
@@ -99,6 +99,15 @@ if (!function_exists('org_validate_profile')) {
             $errors['contact_email'] = 'contact-email-invalid';
         }
         $clean['contact_email'] = $email === '' ? null : $email;
+
+        // Optional website and About page, used for the brand link and header on public pages.
+        foreach (['home_url', 'about_url'] as $field) {
+            $url = trim((string)($input[$field] ?? ''));
+            if ($url !== '' && !org_is_http_url($url)) {
+                $errors[$field] = str_replace('_', '-', $field) . '-invalid';
+            }
+            $clean[$field] = $url === '' ? null : $url;
+        }
 
         $links = [];
         foreach (ORG_SOCIAL_PLATFORMS as $platform) {

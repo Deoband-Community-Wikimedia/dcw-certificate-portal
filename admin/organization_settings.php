@@ -36,6 +36,8 @@ $form = [
     'slug'          => $org['slug'],
     'cert_code'     => $org['cert_code'],
     'contact_email' => $org['contact_email'] ?? '',
+    'home_url'      => $org['home_url'] ?? '',
+    'about_url'     => $org['about_url'] ?? '',
     // Hub profile fields (issue #160)
     'hub_bio'           => $org['bio']           ?? '',
     'hub_meta_wiki_url' => $org['meta_wiki_url'] ?? '',
@@ -147,7 +149,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $upd = $pdo->prepare("
                 UPDATE organizations
-                SET name = ?, slug = ?, cert_code = ?, contact_email = ?, social_links = ?, logo_path = ?,
+                SET name = ?, slug = ?, cert_code = ?, contact_email = ?, home_url = ?, about_url = ?, social_links = ?, logo_path = ?,
                     cover_banner_path = ?, bio = ?, meta_wiki_url = ?, telegram_url = ?, twitter_url = ?
                 WHERE id = ?
             ");
@@ -156,6 +158,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $clean['slug'],
                 $clean['cert_code'],
                 $clean['contact_email'],
+                $clean['home_url'],
+                $clean['about_url'],
                 $clean['social_links'],
                 $newLogoPath,
                 $newBannerPath,
@@ -207,7 +211,7 @@ $bannerUrl = !empty($org['cover_banner_path']) ? '../' . $org['cover_banner_path
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars(i18n_get_lang()) ?>" dir="<?= i18n_get_dir() ?>">
 <head>
-    <link rel="icon" type="image/png" href="../assets/DCW_logo.png">
+    <link rel="icon" href="<?= htmlspecialchars(org_admin_logo($pdo)) ?>">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= __e('admin.org-settings.page-title') ?></title>
@@ -231,7 +235,7 @@ $bannerUrl = !empty($org['cover_banner_path']) ? '../' . $org['cover_banner_path
 
 <div class="navbar">
     <div style="display: flex; align-items: center; gap: 15px;">
-        <img src="../assets/DCW_logo.png" alt="DCW Logo" width="35" height="35" decoding="async" style="height: 35px; width: 35px; background: white; padding: 2px; border-radius: 50%;">
+        <img src="<?= htmlspecialchars(org_admin_logo($pdo)) ?>" alt="" width="35" height="35" decoding="async" style="height: 35px; width: 35px; background: white; padding: 2px; border-radius: 50%;">
         <span style="font-size: 18px; font-weight: bold; letter-spacing: 0.5px;"><?= __e('admin.org-settings.nav-title') ?></span>
         <?php if ($isSuper): ?>
             <span style="background: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; text-transform: uppercase;">Super Admin</span>
@@ -294,6 +298,22 @@ $bannerUrl = !empty($org['cover_banner_path']) ? '../' . $org['cover_banner_path
                    class="<?= isset($fieldErrors['contact_email']) ? 'has-error' : '' ?>"
                    value="<?= htmlspecialchars($form['contact_email']) ?>">
             <?php if ($m = org_field_error($fieldErrors, 'contact_email')): ?><span class="field-error"><?= htmlspecialchars($m) ?></span><?php endif; ?>
+        </div>
+
+        <div class="form-group">
+            <label for="home_url"><?= __e('admin.org-settings.label.home-url') ?></label>
+            <input type="url" id="home_url" name="home_url" maxlength="255" placeholder="https://"
+                   class="<?= isset($fieldErrors['home_url']) ? 'has-error' : '' ?>"
+                   value="<?= htmlspecialchars($form['home_url']) ?>">
+            <?php if ($m = org_field_error($fieldErrors, 'home_url')): ?><span class="field-error"><?= htmlspecialchars($m) ?></span><?php endif; ?>
+        </div>
+
+        <div class="form-group">
+            <label for="about_url"><?= __e('admin.org-settings.label.about-url') ?></label>
+            <input type="url" id="about_url" name="about_url" maxlength="255" placeholder="https://"
+                   class="<?= isset($fieldErrors['about_url']) ? 'has-error' : '' ?>"
+                   value="<?= htmlspecialchars($form['about_url']) ?>">
+            <?php if ($m = org_field_error($fieldErrors, 'about_url')): ?><span class="field-error"><?= htmlspecialchars($m) ?></span><?php endif; ?>
         </div>
 
         <h3 style="margin: 25px 0 5px;"><?= __e('admin.org-settings.section.social') ?></h3>
