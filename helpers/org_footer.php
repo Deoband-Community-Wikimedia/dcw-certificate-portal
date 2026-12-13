@@ -103,3 +103,129 @@ if (!function_exists('org_footer_socials_html')) {
         return $html;
     }
 }
+
+if (!function_exists('org_placeholder_logo')) {
+    /** Neutral stand-in logo (first letter on a round badge) as a data URI, for an organization that has not uploaded one. */
+    function org_placeholder_logo(string $name): string {
+        $first = mb_strtoupper(mb_substr(trim($name), 0, 1)) ?: '?';
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#106b9a"/>'
+            . '<text x="32" y="32" text-anchor="middle" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif" font-size="32" font-weight="700" fill="#fff">'
+            . htmlspecialchars($first, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</text></svg>';
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+    }
+}
+
+if (!function_exists('org_page_branding')) {
+    /**
+     * Everything a public page needs to brand itself for one organization:
+     * name, logo, home link, header links and footer content.
+     *
+     * The default organization (id 1, or none in scope) keeps the deployment
+     * values from .env / i18n. Any other organization gets only its own data;
+     * missing pieces are left out, never filled with the default's.
+     *
+     * @param array|null $org      Row from organizations, or null.
+     * @param string     $basePath URL path the portal is served from ('' at the root).
+     * @param string     $rootDir  Filesystem path of the portal root, to check logo files.
+     * @param bool       $full     Also include the X/YouTube icons and policy link
+     *                             (the verify and success pages show these; the home page does not).
+     * @return array{name:string, logo:string, has_logo:bool, url:string, is_default:bool,
+     *               nav:array<int,array{0:string,1:string}>, footer:array}
+     */
+    function org_page_branding(?array $org, string $basePath, string $rootDir, bool $full = false): array {
+        $isDefault = org_is_default($org);
+        $name = !empty($org['name']) ? (string)$org['name'] : __('site.name');
+
+        $hasLogo = !empty($org['logo_path']) && is_file(rtrim($rootDir, '/\\') . '/' . $org['logo_path']);
+        if ($hasLogo) {
+            $logo = $basePath . '/' . $org['logo_path'];
+        } elseif ($isDefault) {
+            $logo = $basePath . '/assets/DCW_logo.png';
+        } else {
+            $logo = org_placeholder_logo($name);
+        }
+
+        if (!empty($org['home_url']) && org_is_http_url((string)$org['home_url'])) {
+            $url = (string)$org['home_url'];
+        } elseif ($isDefault || empty($org['slug'])) {
+            $url = defined('ORG_URL_HOME') ? ORG_URL_HOME : '';
+        } else {
+            $url = $basePath . '/c/' . rawurlencode((string)$org['slug']);
+        }
+
+        $nav = [];
+        if ($isDefault) {
+            foreach (['about' => 'ORG_URL_ABOUT', 'programs' => 'ORG_URL_PROGRAMS', 'partnerships' => 'ORG_URL_PARTNERSHIPS',
+                      'news' => 'ORG_URL_NEWS', 'vision' => 'ORG_URL_VISION'] as $key => $const) {
+                if (defined($const)) {
+                    $nav[] = [$key, constant($const)];
+                }
+            }
+        } elseif (!empty($org['about_url']) && org_is_http_url((string)$org['about_url'])) {
+            $nav[] = ['about', (string)$org['about_url']];
+        }
+
+        $socials = [];
+        foreach (['mastodon' => 'ORG_URL_MASTODON', 'facebook' => 'ORG_URL_FACEBOOK', 'instagram' => 'ORG_URL_INSTAGRAM',
+                  'linkedin' => 'ORG_URL_LINKEDIN'] + ($full ? ['x' => 'ORG_URL_TWITTER', 'youtube' => 'ORG_URL_YOUTUBE'] : []) as $platform => $const) {
+            if (defined($const)) {
+                $socials[$platform] = constant($const);
+            }
+        }
+        $links = [];
+        foreach (['subscribe' => 'ORG_URL_SUBSCRIBE', 'membership' => 'ORG_URL_MEMBERSHIP'] + ($full ? ['policy' => 'ORG_URL_POLICY'] : []) + ['contact' => 'ORG_URL_CONTACT'] as $key => $const) {
+            if (defined($const)) {
+                $links[] = [$key, constant($const)];
+            }
+        }
+
+        return [
+            'name' => $name,
+            'logo' => $logo,
+            'has_logo' => $hasLogo,
+            'url' => $url,
+            'is_default' => $isDefault,
+            'nav' => $nav,
+            'footer' => org_footer_content($org, [
+                'blurb' => __('footer.blurb'),
+                'generic_blurb' => __('footer.blurb-generic', ['org' => $name]),
+                'socials' => $socials,
+                'links' => $links,
+            ]),
+        ];
+    }
+}
+
+if (!function_exists('org_nav_html')) {
+    /** Header links for a branding array. Each label comes from the nav.<key> translation. */
+    function org_nav_html(array $branding): string {
+        $html = '';
+        foreach ($branding['nav'] as [$key, $url]) {
+            $html .= '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener">' . __e('nav.' . $key) . '</a>' . "\n";
+        }
+        return $html;
+    }
+}
+
+if (!function_exists('org_footer_html')) {
+    /** The whole public-page footer for a branding array. "Powered by" is the same for every organization. */
+    function org_footer_html(array $b): string {
+        $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+        $f = $b['footer'];
+
+        $links = '';
+        foreach ($f['links'] as [$key, $url]) {
+            $links .= '<a href="' . $e($url) . '" target="_blank" rel="noopener">' . __e('footer.link.' . $key) . '</a>';
+        }
+
+        return '<footer class="site-footer"><div class="footer-container">'
+            . '<div class="footer-brand"><img src="' . $e($b['logo']) . '" alt="" class="footer-logo">'
+            . '<div class="footer-blurb">' . $e($f['blurb']) . '</div></div>'
+            . '<div class="footer-middle"><div class="footer-socials">' . org_footer_socials_html($f['socials']) . '</div>'
+            . '<div class="footer-links">' . $links . '</div></div>'
+            . '<div class="footer-bottom">&copy; ' . date('Y') . ' <a href="' . $e($b['url']) . '" target="_blank" rel="noopener">' . $e($b['name']) . '</a>. All Rights Reserved.<br>'
+            . '<span style="font-size: 12px; opacity: 0.7; display: block; margin-top: 8px;">Powered by '
+            . '<a href="https://github.com/Deoband-Community-Wikimedia/dcw-certificate-portal" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">DCW Certificate Engine</a></span>'
+            . '</div></div></footer>';
+    }
+}

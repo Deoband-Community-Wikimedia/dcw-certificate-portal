@@ -11,6 +11,10 @@
 require_once __DIR__ . '/../helpers/organization.php';
 require_once __DIR__ . '/../helpers/org_footer.php';
 
+define('K_PATH_FONTS', __DIR__ . '/../vendor/tecnickcom/tcpdf/fonts/');
+require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../helpers/i18n.php';
+
 echo "=== Running Organization Footer Tests ===\n\n";
 $passes = 0;
 $fails = 0;
@@ -86,6 +90,48 @@ assertTest(strpos($html, 'rel="noopener"') !== false, 'external links carry rel=
 foreach (ORG_SOCIAL_PLATFORMS as $p) {
     assertTest(org_social_icon_path($p) !== null, "icon exists for supported platform '$p'");
 }
+
+echo "\nTest 7: Page branding (name, logo, home link, header links)...\n";
+define('ORG_URL_HOME', 'https://default.example/');
+define('ORG_URL_ABOUT', 'https://default.example/about');
+define('ORG_URL_SUBSCRIBE', 'https://default.example/sub');
+define('ORG_URL_CONTACT', 'https://default.example/contact');
+define('ORG_URL_POLICY', 'https://default.example/policy');
+define('ORG_URL_TWITTER', 'https://x.com/default');
+$root = sys_get_temp_dir() . '/org_branding_' . bin2hex(random_bytes(4));
+mkdir($root . '/uploads', 0755, true);
+file_put_contents($root . '/uploads/logo.png', 'x');
+
+$b = org_page_branding($acme, '/portal', $root);
+assertTest($b['name'] !== '', 'has a name');
+assertTest(strpos($b['logo'], 'data:image/svg+xml;base64,') === 0 && !$b['has_logo'], 'no uploaded logo gives a neutral placeholder, not the default logo');
+assertTest($b['url'] === '/portal/c/acme', 'home link falls back to its own community page');
+assertTest($b['nav'] === [], 'no default header links for another organization');
+assertTest(strpos(json_encode($b), 'default.example') === false, 'nothing from the deployment defaults leaks in');
+
+$withLogo = $acme + ['logo_path' => 'uploads/logo.png', 'home_url' => 'https://acme.example/', 'about_url' => 'https://acme.example/about'];
+$b = org_page_branding($withLogo, '/portal', $root);
+assertTest($b['logo'] === '/portal/uploads/logo.png' && $b['has_logo'], 'uploaded logo is used');
+assertTest($b['url'] === 'https://acme.example/', 'own home URL is used');
+assertTest($b['nav'] === [['about', 'https://acme.example/about']], 'own About link is shown');
+
+$b = org_page_branding($dcw, '', $root);
+assertTest($b['logo'] === '/assets/DCW_logo.png' && $b['is_default'], 'default organization keeps the bundled logo');
+assertTest($b['url'] === 'https://default.example/', 'default organization keeps ORG_URL_HOME');
+assertTest($b['nav'][0] === ['about', 'https://default.example/about'], 'default organization keeps its header links');
+
+$b = org_page_branding($bare, '', $root, true);
+assertTest($b['footer']['links'] === [] && $b['footer']['socials'] === [], 'full mode still adds nothing for a bare organization');
+$b = org_page_branding(null, '', $root, true);
+assertTest(isset($b['footer']['socials']['x']), 'full mode adds X for the default organization');
+assertTest(in_array(['policy', 'https://default.example/policy'], $b['footer']['links'], true), 'full mode adds the policy link for the default organization');
+
+$html = org_footer_html(org_page_branding($acme, '', $root));
+assertTest(strpos($html, 'Powered by') !== false && strpos($html, 'DCW Certificate Engine') !== false, 'Powered by credit is always present');
+assertTest(strpos($html, 'hi@acme.example') !== false && strpos($html, 'default.example') === false, 'footer shows own contact, no default links');
+unlink($root . '/uploads/logo.png');
+rmdir($root . '/uploads');
+rmdir($root);
 
 echo "\n=== Results: $passes passed, $fails failed ===\n";
 exit($fails > 0 ? 1 : 0);

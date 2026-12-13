@@ -337,39 +337,18 @@ if ($targetOrg && !$hubNotFound && !$eventNotFound) {
 }
 
 // Page branding values
-$currentOrgName = $targetOrg['name'] ?? __('site.name');
-$currentOrgLogo = !empty($targetOrg['logo_path']) && file_exists($targetOrg['logo_path'])
-    ? $basePath . '/' . $targetOrg['logo_path']
-    : $basePath . '/assets/DCW_logo.png';
-$currentOrgUrl = (!empty($targetOrg['home_url']) && function_exists('org_is_http_url') && org_is_http_url($targetOrg['home_url']))
-    ? $targetOrg['home_url']
-    : (org_is_default($targetOrg ?: null) || empty($targetOrg['slug']) ? ORG_URL_HOME : $basePath . '/c/' . rawurlencode($targetOrg['slug']));
+$branding = org_page_branding($targetOrg ?: null, $basePath, __DIR__);
+// The home page header only carries the About and Programs links.
+$branding['nav'] = array_values(array_filter($branding['nav'], fn($n) => in_array($n[0], ['about', 'programs'], true)));
+$currentOrgName = $branding['name'];
+$currentOrgLogo = $branding['logo'];
+$currentOrgUrl = $branding['url'];
 
 $targetOrgBanner = null;
 if (!empty($targetOrg['cover_banner_path']) && (file_exists($targetOrg['cover_banner_path']) || file_exists(__DIR__ . '/' . $targetOrg['cover_banner_path']))) {
     $targetOrgBanner = $basePath . '/' . ltrim($targetOrg['cover_banner_path'], '/');
 }
 $targetOrgSocial = function_exists('org_decode_social_links') ? org_decode_social_links($targetOrg['social_links'] ?? null) : [];
-
-// Footer and header links: the viewed organization's own values. Only the
-// default organization falls back to the deployment-wide ORG_URL_* settings.
-$footer = org_footer_content($targetOrg ?: null, [
-    'blurb'         => __('footer.blurb'),
-    'generic_blurb' => __('footer.blurb-generic', ['org' => $currentOrgName]),
-    'socials'       => [
-        'mastodon'  => ORG_URL_MASTODON,
-        'facebook'  => ORG_URL_FACEBOOK,
-        'instagram' => ORG_URL_INSTAGRAM,
-        'linkedin'  => ORG_URL_LINKEDIN,
-    ],
-    'links'         => [
-        ['subscribe', ORG_URL_SUBSCRIBE],
-        ['membership', ORG_URL_MEMBERSHIP],
-        ['contact', ORG_URL_CONTACT],
-    ],
-]);
-$isDefaultOrg = org_is_default($targetOrg ?: null);
-$headerAboutUrl = $isDefaultOrg ? ORG_URL_ABOUT : (!empty($targetOrg['about_url']) && org_is_http_url($targetOrg['about_url']) ? $targetOrg['about_url'] : null);
 
 $pageTitle = __e('site.portal-badge') . ' - ' . htmlspecialchars($currentOrgName);
 if ($isDirectEventClaim && $directEvent) {
@@ -1083,12 +1062,7 @@ if ($isDirectEventClaim && $directEvent) {
                         </ul>
                     </div>
                 <?php endif; ?>
-                <?php if ($headerAboutUrl): ?>
-                    <a href="<?= htmlspecialchars($headerAboutUrl) ?>" target="_blank" rel="noopener"><?= __e('nav.about') ?></a>
-                <?php endif; ?>
-                <?php if ($isDefaultOrg): ?>
-                    <a href="<?= ORG_URL_PROGRAMS ?>" target="_blank"><?= __e('nav.programs') ?></a>
-                <?php endif; ?>
+                <?= org_nav_html($branding) ?>
                 <a href="<?= $basePath ?>/admin/login.php"><?= __e('admin.login.page-title') ?></a>
             </nav>
             <?php i18n_lang_switcher(); ?>
@@ -1419,32 +1393,7 @@ if ($isDirectEventClaim && $directEvent) {
     </div>
 
     <!-- Unified Footer -->
-    <footer class="site-footer">
-        <div class="footer-container">
-            <div class="footer-brand">
-                <img src="<?= htmlspecialchars($currentOrgLogo) ?>" alt="Logo" class="footer-logo">
-                <div class="footer-blurb">
-                    <?= htmlspecialchars($footer['blurb']) ?>
-                </div>
-            </div>
-            <div class="footer-middle">
-                <div class="footer-socials">
-                    <?= org_footer_socials_html($footer['socials']) ?>
-                </div>
-                <div class="footer-links">
-                    <?php foreach ($footer['links'] as [$linkKey, $linkUrl]): ?>
-                        <a href="<?= htmlspecialchars($linkUrl) ?>" target="_blank" rel="noopener"><?= __e('footer.link.' . $linkKey) ?></a>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                &copy; <?= date('Y') ?> <a href="<?= htmlspecialchars($currentOrgUrl) ?>" target="_blank"><?= htmlspecialchars($currentOrgName) ?></a>. All Rights Reserved.<br>
-                <span style="font-size: 12px; opacity: 0.7; display: block; margin-top: 8px;">
-                    Powered by <a href="https://github.com/Deoband-Community-Wikimedia/dcw-certificate-portal" target="_blank" style="color: inherit; text-decoration: underline;">DCW Certificate Engine</a>
-                </span>
-            </div>
-        </div>
-    </footer>
+    <?= org_footer_html($branding) ?>
 
     <script>
     document.addEventListener('DOMContentLoaded', function () {

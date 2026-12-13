@@ -25,7 +25,7 @@ the admin panel. Each organization has its own:
 | Setting | Shown on |
 |---|---|
 | Name | Page title, header, copyright line, emails |
-| Logo | Header, footer, browser tab |
+| Logo | Header, footer, browser tab. Without one, a letter badge is shown |
 | Mission statement (bio) | Footer description |
 | Social links (LinkedIn, X, Facebook, Instagram, YouTube, GitHub) | Footer icons |
 | Contact email | "Contact" link in the footer |
@@ -212,17 +212,16 @@ sender name on system emails and pages that are not tied to an organization.
 
 ### Known limits
 
-These pages still use the **deployment** branding (default organization logo, name and
-links) for every organization. They are the next candidates for per-organization
-branding:
+The public pages (home, community hub, certificate verification, claim success) brand
+themselves for the organization that issued the certificate. Two places still use the
+**deployment** branding for every organization:
 
-- Certificate verification page (`verify.php`)
-- Claim success page (`success.php`)
-- Admin panel header logo
+- The admin panel header logo
 - Email footers, which use `ORG_NAME` and `ORG_URL_HOME`
 
-If you run a single organization this changes nothing for you. If you host several, expect
-visitors to see the default organization's header and footer on those pages.
+If you run a single organization this changes nothing for you. If you host several,
+admins and email recipients of other organizations will see the default organization's
+logo and name there.
 
 ### "It still says DCW" troubleshooting
 
@@ -232,6 +231,6 @@ visitors to see the default organization's header and footer on those pages.
 | Wrong or missing social icons | No social links saved | Add them under **Organization** |
 | No Subscribe or Membership links | Intended: only the default organization has them | Only the contact link is shown for other organizations |
 | No "About" or "Programs" link in the header | Intended for organizations other than ID 1 | Link to those pages from your mission statement or website |
-| DCW logo in header | No logo uploaded | Upload one under **Organization** |
-| DCW header on a certificate or success page | Known limit above | Not yet per-organization |
+| A letter in a blue circle instead of a logo | No logo uploaded (intended, so another organization never shows DCW's) | Upload one under **Organization** |
+| DCW name or logo in the admin panel or an email | Known limit above | Not yet per-organization |
 | Old text after editing `en.json` | A translated bundle is being served | Update that language's bundle as well |
