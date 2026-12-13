@@ -384,7 +384,7 @@ if (!function_exists('sendAvailabilityEmail')) {
     function sendAvailabilityEmail($pdo, $certId) {
         // Fetch participant and event details
         $stmt = $pdo->prepare("
-            SELECT ep.certificate_id, p.full_name, p.email, e.name as event_name 
+            SELECT ep.certificate_id, p.full_name, p.email, e.name as event_name, e.organization_id 
             FROM event_participants ep
             JOIN participants p ON ep.participant_id = p.id
             JOIN events e ON ep.event_id = e.id
@@ -403,9 +403,11 @@ if (!function_exists('sendAvailabilityEmail')) {
 
         // Determine portal root URL dynamically
         $portalUrl = adminPortalBaseUrl();
-        $orgName = defined('ORG_NAME') && ORG_NAME !== '' ? ORG_NAME : __('site.name');
-        $orgUrl = defined('ORG_URL_HOME') ? ORG_URL_HOME : 'https://dcwwiki.org/';
-        $logoUrl = $portalUrl . '/assets/DCW_logo.png';
+        // Brand the email for the organization that issued the certificate.
+        $brand = org_email_branding(get_organization($pdo, (int)($certData['organization_id'] ?? 0)), $portalUrl, __DIR__);
+        $orgName = $brand['name'];
+        $orgUrl = $brand['home_url'];
+        $logoUrl = $brand['logo_url'];
 
         $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
 
@@ -446,7 +448,9 @@ if (!function_exists('sendAvailabilityEmail')) {
             <body>
                 <div class="email-wrapper">
                     <div class="email-header">
-                        <img src="' . htmlspecialchars($logoUrl) . '" alt="' . htmlspecialchars($orgName) . ' Logo">
+                        ' . ($logoUrl
+                            ? '<img src="' . htmlspecialchars($logoUrl) . '" alt="' . htmlspecialchars($orgName) . ' Logo">'
+                            : '<span style="color: #ffffff; font-size: 22px; font-weight: 700;">' . htmlspecialchars($orgName) . '</span>') . '
                     </div>
                     <div class="email-body">
                         <h1>' . htmlspecialchars(__('email.notification.heading', ['name' => $fullName])) . '</h1>
@@ -528,16 +532,18 @@ if (!function_exists('sendAdminResetEmail')) {
      * @param string $recipientEmail
      * @param string $username
      * @param string $resetUrl   Fully-qualified reset link (includes the raw token).
+     * @param array|null $org    The admin's organization, or null for a super admin (deployment branding).
      * @return array{success: bool, message: string}
      */
-    function sendAdminResetEmail($recipientEmail, $username, $resetUrl, $pdo = null) {
+    function sendAdminResetEmail($recipientEmail, $username, $resetUrl, $pdo = null, ?array $org = null) {
         if ($pdo === null) {
             global $pdo;
         }
         $portalUrl = adminPortalBaseUrl();
-        $orgName = defined('ORG_NAME') && ORG_NAME !== '' ? ORG_NAME : __('site.name');
-        $orgUrl = defined('ORG_URL_HOME') ? ORG_URL_HOME : 'https://dcwwiki.org/';
-        $logoUrl = $portalUrl . '/assets/DCW_logo.png';
+        $brand = org_email_branding($org, $portalUrl, __DIR__);
+        $orgName = $brand['name'];
+        $orgUrl = $brand['home_url'];
+        $logoUrl = $brand['logo_url'];
 
         $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
 
@@ -578,7 +584,9 @@ if (!function_exists('sendAdminResetEmail')) {
             <body>
                 <div class="email-wrapper">
                     <div class="email-header">
-                        <img src="' . htmlspecialchars($logoUrl) . '" alt="' . htmlspecialchars($orgName) . ' Logo">
+                        ' . ($logoUrl
+                            ? '<img src="' . htmlspecialchars($logoUrl) . '" alt="' . htmlspecialchars($orgName) . ' Logo">'
+                            : '<span style="color: #ffffff; font-size: 22px; font-weight: 700;">' . htmlspecialchars($orgName) . '</span>') . '
                     </div>
                     <div class="email-body">
                         <h1>' . htmlspecialchars(__('email.password-reset.heading')) . '</h1>

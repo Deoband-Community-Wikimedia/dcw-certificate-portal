@@ -229,3 +229,59 @@ if (!function_exists('org_footer_html')) {
             . '</div></div></footer>';
     }
 }
+
+if (!function_exists('org_admin_logo')) {
+    /**
+     * Logo for the admin panel header and tab icon, as a path relative to /admin.
+     * A super admin sees the deployment logo; an organization admin sees their
+     * own organization's logo, or a neutral letter badge if it has none.
+     */
+    function org_admin_logo(PDO $pdo): string {
+        static $cache = null;
+        if ($cache !== null) {
+            return $cache;
+        }
+        $default = '../assets/DCW_logo.png';
+        if (is_super_admin()) {
+            return $cache = $default;
+        }
+        $org = get_organization($pdo, get_current_tenant_id());
+        if (!$org) {
+            return $cache = $default;
+        }
+        if (!empty($org['logo_path']) && is_file(dirname(__DIR__) . '/' . $org['logo_path'])) {
+            return $cache = '../' . $org['logo_path'];
+        }
+        return $cache = org_placeholder_logo((string)$org['name']);
+    }
+}
+
+if (!function_exists('org_email_branding')) {
+    /**
+     * Name, logo and home link for an email sent on behalf of one organization.
+     * Email clients cannot show the placeholder badge, so 'logo_url' is null
+     * when the organization has no real logo (the template then prints its name).
+     *
+     * @return array{name:string, logo_url:?string, home_url:string}
+     */
+    function org_email_branding(?array $org, string $portalUrl, string $rootDir): array {
+        $isDefault = org_is_default($org);
+        $name = !empty($org['name']) ? (string)$org['name'] : (defined('ORG_NAME') && ORG_NAME !== '' ? ORG_NAME : __('site.name'));
+
+        if (!empty($org['logo_path']) && is_file(rtrim($rootDir, '/\\') . '/' . $org['logo_path'])) {
+            $logo = $portalUrl . '/' . $org['logo_path'];
+        } else {
+            $logo = $isDefault ? $portalUrl . '/assets/DCW_logo.png' : null;
+        }
+
+        if (!empty($org['home_url']) && org_is_http_url((string)$org['home_url'])) {
+            $home = (string)$org['home_url'];
+        } elseif ($isDefault || empty($org['slug'])) {
+            $home = defined('ORG_URL_HOME') ? ORG_URL_HOME : $portalUrl;
+        } else {
+            $home = $portalUrl . '/c/' . rawurlencode((string)$org['slug']);
+        }
+
+        return ['name' => $name, 'logo_url' => $logo, 'home_url' => $home];
+    }
+}

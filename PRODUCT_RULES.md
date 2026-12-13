@@ -31,7 +31,9 @@ There are two admin roles:
 - Public pages show the viewed organization's own branding. An organization other than ID 1
   never shows the default organization's footer description, social links or Subscribe /
   Membership links; a field it has not filled in is left out. Only ID 1 falls back to the
-  `.env` / `i18n` defaults. See [WHITE_LABELING.md](WHITE_LABELING.md).
+  `.env` / `i18n` defaults. The same applies to the admin panel logo and to emails about a
+  certificate. Only the "Powered by DCW Certificate Engine" credit is the same for everyone.
+  See [WHITE_LABELING.md](WHITE_LABELING.md).
 
 ## Participants
 

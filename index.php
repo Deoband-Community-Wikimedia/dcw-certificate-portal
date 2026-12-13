@@ -1214,7 +1214,7 @@ if ($isDirectEventClaim && $directEvent) {
                                 $isCurrent = ($targetOrg && (int)$targetOrg['id'] === (int)$comm['id'] && !$isDirectEventClaim);
                                 $commLogo = (!empty($comm['logo_path']) && (file_exists($comm['logo_path']) || file_exists(__DIR__ . '/' . $comm['logo_path'])))
                                     ? $basePath . '/' . ltrim($comm['logo_path'], '/')
-                                    : $basePath . '/assets/DCW_logo.png';
+                                    : (org_is_default($comm) ? $basePath . '/assets/DCW_logo.png' : org_placeholder_logo((string)$comm['name']));
                                 $evCount = (int)($comm['event_count'] ?? 0);
                             ?>
                             <a href="<?= htmlspecialchars($commUrl) ?>" class="community-nav-btn <?= $isCurrent ? 'active' : '' ?>" title="<?= htmlspecialchars($comm['name']) . ($evCount > 0 ? ' (' . $evCount . ' ' . __e('hub.events') . ')' : '') ?>">

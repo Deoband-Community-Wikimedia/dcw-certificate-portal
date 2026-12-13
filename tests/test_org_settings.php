@@ -45,6 +45,13 @@ assertTest($clean['contact_email'] === 'hello@example.org', 'email is trimmed');
 assertTest($clean['social_links'] === '{"linkedin":"https://www.linkedin.com/company/wmsp"}', 'only filled social links are stored, as JSON without escaped slashes');
 
 // -----------------------------------------------------------------------------
+echo "\nTest 1b: Website and About page...\n";
+list($e, $cl) = org_validate_profile(array_merge($validInput, ['home_url' => ' https://acme.example/ ', 'about_url' => '']));
+assertTest($e === [] && $cl['home_url'] === 'https://acme.example/' && $cl['about_url'] === null, 'valid website kept (trimmed), empty About stored as null');
+list($e) = org_validate_profile(array_merge($validInput, ['home_url' => 'javascript:alert(1)', 'about_url' => 'ftp://x.example']));
+assertTest(($e['home_url'] ?? '') === 'home-url-invalid' && ($e['about_url'] ?? '') === 'about-url-invalid', 'non-http website and About URLs rejected');
+
+// -----------------------------------------------------------------------------
 echo "\nTest 2: Name, slug and code validation...\n";
 list($e) = org_validate_profile(array_merge($validInput, ['name' => '   ']));
 assertTest(($e['name'] ?? '') === 'name-invalid', 'blank name rejected');

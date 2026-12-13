@@ -163,7 +163,7 @@ if (isset($_GET['edit_role_id'])) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="../assets/DCW_logo.png">
+    <link rel="icon" href="<?= htmlspecialchars(org_admin_logo($pdo)) ?>">
     <meta charset="UTF-8">
     <title><?= __('admin.manage-roles.page-title', ['event' => htmlspecialchars($event['name'])]) ?></title>
     <link rel="stylesheet" href="style.css">
@@ -172,7 +172,7 @@ if (isset($_GET['edit_role_id'])) {
 
 <div class="navbar">
     <div style="display: flex; align-items: center; gap: 15px;">
-        <img src="../assets/DCW_logo.png" alt="DCW Logo" width="35" height="35" decoding="async" style="height: 35px; width: 35px; background: white; padding: 2px; border-radius: 50%;">
+        <img src="<?= htmlspecialchars(org_admin_logo($pdo)) ?>" alt="" width="35" height="35" decoding="async" style="height: 35px; width: 35px; background: white; padding: 2px; border-radius: 50%;">
         <span style="font-size: 18px; font-weight: bold; letter-spacing: 0.5px;"><?= __e('admin.manage-roles.nav-title') ?></span>
         <?php if (is_super_admin()): ?>
             <span style="background: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Super Admin</span>

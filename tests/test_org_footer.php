@@ -133,5 +133,22 @@ unlink($root . '/uploads/logo.png');
 rmdir($root . '/uploads');
 rmdir($root);
 
+echo "\nTest 8: Email branding...\n";
+$root = sys_get_temp_dir() . '/org_email_' . bin2hex(random_bytes(4));
+mkdir($root . '/uploads', 0755, true);
+file_put_contents($root . '/uploads/logo.png', 'x');
+$e = org_email_branding($acme, 'https://portal.example', $root);
+assertTest($e['name'] !== '' && $e['logo_url'] === null, 'another organization without a logo gets no logo, never the default one');
+assertTest($e['home_url'] === 'https://portal.example/c/acme', 'home link is its community page');
+$e = org_email_branding($withLogo, 'https://portal.example', $root);
+assertTest($e['logo_url'] === 'https://portal.example/uploads/logo.png' && $e['home_url'] === 'https://acme.example/', 'own logo and website are used');
+$e = org_email_branding($dcw, 'https://portal.example', $root);
+assertTest($e['logo_url'] === 'https://portal.example/assets/DCW_logo.png' && $e['home_url'] === 'https://default.example/', 'default organization keeps deployment branding');
+$e = org_email_branding(null, 'https://portal.example', $root);
+assertTest($e['home_url'] === 'https://default.example/', 'no organization uses deployment branding');
+unlink($root . '/uploads/logo.png');
+rmdir($root . '/uploads');
+rmdir($root);
+
 echo "\n=== Results: $passes passed, $fails failed ===\n";
 exit($fails > 0 ? 1 : 0);

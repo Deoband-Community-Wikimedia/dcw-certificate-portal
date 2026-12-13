@@ -25,7 +25,9 @@ the admin panel. Each organization has its own:
 | Setting | Shown on |
 |---|---|
 | Name | Page title, header, copyright line, emails |
-| Logo | Header, footer, browser tab. Without one, a letter badge is shown |
+| Logo | Header, footer, browser tab, admin panel, emails. Without one, a letter badge is shown (emails show the name instead) |
+| Website | Brand link on public pages and in emails |
+| About page | "About" link in the header |
 | Mission statement (bio) | Footer description |
 | Social links (LinkedIn, X, Facebook, Instagram, YouTube, GitHub) | Footer icons |
 | Contact email | "Contact" link in the footer |
@@ -69,7 +71,9 @@ open-source project and should stay.
    3. **Contact email.** Shown as the footer's "Contact" link.
    4. **Social links.** Full `https://` URLs. Leave a platform empty to hide its icon.
    5. **Mission statement.** Up to 500 characters. It becomes the footer description.
-   6. **Cover banner** and the Meta-Wiki, Telegram and X links, if you have them.
+   6. **Website** and **About page**, if you have them. The website becomes the link on your
+      name and logo; without it that link goes to your community page.
+   7. **Cover banner** and the Meta-Wiki, Telegram and X links, if you have them.
 3. Open your community page at `/c/<slug>` in a private window and check the header,
    footer, logo and links. Everything you see should be yours.
 4. Create your first event and a test participant, and open the certificate link, before
@@ -210,18 +214,28 @@ Make `uploads/` writable (`chmod -R 755 uploads/`). Block public access to `.env
 `ORG_NAME` and `site.name` are used where no single organization is in scope, such as the
 sender name on system emails and pages that are not tied to an organization.
 
-### Known limits
+### What is always platform-level
 
-The public pages (home, community hub, certificate verification, claim success) brand
-themselves for the organization that issued the certificate. Two places still use the
-**deployment** branding for every organization:
+- **"Powered by DCW Certificate Engine"** in the footer, for every organization.
+- **The admin invitation email** that tells a new community lead to join. It comes from
+  the portal operator, so it uses the deployment name and logo (`ORG_NAME`, `ORG_URL_HOME`).
+- **Admin login, password-reset and invitation pages**, which appear before the portal
+  knows which organization the person belongs to.
+- **The preview image shared when a certificate link fails to render**, which falls back to
+  the deployment logo.
+- **Super admins** see the deployment logo in the admin panel, since they work across all
+  organizations.
 
-- The admin panel header logo
-- Email footers, which use `ORG_NAME` and `ORG_URL_HOME`
+Organization admins see their own organization's logo in the admin panel. Emails about a
+certificate (availability, claim and OTP, certificate delivery) use the organization that
+issued it. A password-reset email uses the admin's own organization.
 
-If you run a single organization this changes nothing for you. If you host several,
-admins and email recipients of other organizations will see the default organization's
-logo and name there.
+### Subscribe and Become a member
+
+These two footer links exist only for the default organization, where they come from
+`ORG_URL_SUBSCRIBE` and `ORG_URL_MEMBERSHIP`. Other organizations show a Contact link
+built from their contact email, and use the mission statement and social links to point
+people elsewhere.
 
 ### "It still says DCW" troubleshooting
 
@@ -230,7 +244,7 @@ logo and name there.
 | Wrong description in the footer | Mission statement empty | Fill in the mission statement under **Organization**. A fork should also edit `footer.blurb` |
 | Wrong or missing social icons | No social links saved | Add them under **Organization** |
 | No Subscribe or Membership links | Intended: only the default organization has them | Only the contact link is shown for other organizations |
-| No "About" or "Programs" link in the header | Intended for organizations other than ID 1 | Link to those pages from your mission statement or website |
+| No "About" link in the header | About page not filled in | Add it under **Organization**. "Programs", "News" and the like only exist for the default organization |
 | A letter in a blue circle instead of a logo | No logo uploaded (intended, so another organization never shows DCW's) | Upload one under **Organization** |
-| DCW name or logo in the admin panel or an email | Known limit above | Not yet per-organization |
+| DCW name in an invitation email | Invitations come from the portal operator | Expected, see "What is always platform-level" |
 | Old text after editing `en.json` | A translated bundle is being served | Update that language's bundle as well |
