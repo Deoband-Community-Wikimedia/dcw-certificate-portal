@@ -373,6 +373,7 @@
 	"admin.org-settings.label.cert-code": "سرٹیفکیٹ کوڈ",
 	"admin.org-settings.hint.cert-code": "چھوٹا کیپیٹل کوڈ (2-20 اکھر یا نمبر)، مثال WMSP۔ منفرد ہونا ضروری ہے۔ ایں کوں تبدیل کرݨ نال پہلے جاری تھئی سنداں تے کوئی اثر نہیں پیندے۔",
 	"admin.org-settings.label.contact-email": "رابطہ ای میل",
+	"admin.org-settings.label.home-url": "ویب سائٹ",
 	"admin.org-settings.section.social": "سوشل لنکس",
 	"admin.org-settings.social.desc": "(اختیاری)۔ https:// نال شروع تھیندے پورے لنکس لکھو۔",
 	"admin.org-settings.social.linkedin": "LinkedIn",
