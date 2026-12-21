@@ -63,6 +63,7 @@
 	"admin.edit-event.heading": "Evenement änneren",
 	"admin.edit-event.success.updated": "Evenement erfollegräich aktualiséiert.",
 	"admin.edit-event.delete-button": "Evenement läschen",
+	"admin.event-form.label.category": "Evenementkategorie (Fakultativ)",
 	"admin.manage-roles.edit.heading": "Roll änneren",
 	"admin.manage-roles.add.heading": "Nei Roll derbäisetzen",
 	"admin.manage-roles.or-divider": "-- ODER --",
