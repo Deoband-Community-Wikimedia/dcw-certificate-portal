@@ -1,0 +1,44 @@
+{
+    "@context": "https://w3id.org/codemeta/3.0",
+    "type": "SoftwareSourceCode",
+    "name": "DCW Digital Certification Portal",
+    "description": "A lightweight PHP application to bulk generate and distribute verifiable digital certificates. Originally designed to issue verifiable credentials to participants in events of Deoband Community Wikimedia (DCW), it allows communities, educational institutions and organisations to handle end-to-end credential workflows. It offers a visual editor for PDF templates, bulk CSV import, separate hubs for several organisations on one portal, and a public page to verify certificates by QR code.",
+    "author": [
+        {
+            "id": "https://github.com/Zaidusyy",
+            "type": "Person",
+            "givenName": "Zaid",
+            "familyName": "Sayyed"
+        },
+        {
+            "id": "https://dcwwiki.org/",
+            "type": "Organization",
+            "name": "Deoband Community Wikimedia",
+            "url": "https://dcwwiki.org/"
+        }
+    ],
+    "codeRepository": "https://github.com/Deoband-Community-Wikimedia/dcw-certificate-portal",
+    "url": "https://certificates.dcwwiki.org/",
+    "issueTracker": "https://github.com/Deoband-Community-Wikimedia/dcw-certificate-portal/issues",
+    "readme": "https://github.com/Deoband-Community-Wikimedia/dcw-certificate-portal/blob/main/README.md",
+    "license": "https://spdx.org/licenses/MIT",
+    "dateCreated": "2026-06-28",
+    "developmentStatus": "active",
+    "applicationCategory": "Web application",
+    "programmingLanguage": [
+        "PHP",
+        "JavaScript"
+    ],
+    "runtimePlatform": "PHP 8.0 or newer",
+    "softwareRequirements": [
+        "MySQL or MariaDB"
+    ],
+    "keywords": [
+        "certification",
+        "credentials",
+        "digital certificates",
+        "certificate verification",
+        "QR code",
+        "Wikimedia"
+    ]
+}
