@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+title: DCW Digital Certification Portal
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+type: software
+authors:
+  - given-names: Zaid
+    family-names: Sayyed
+    website: 'https://github.com/Zaidusyy'
+  - name: Deoband Community Wikimedia
+    website: 'https://dcwwiki.org/'
+repository-code: 'https://github.com/Deoband-Community-Wikimedia/dcw-certificate-portal'
+url: 'https://certificates.dcwwiki.org/'
+abstract: >-
+  A lightweight PHP application to bulk generate and
+  distribute verifiable digital certificates. Originally
+  designed to issue verifiable credentials to participants in
+  events of Deoband Community Wikimedia (DCW), it allows
+  communities, educational institutions and organisations to
+  handle end-to-end credential workflows. It offers a visual
+  editor for PDF templates, bulk CSV import, separate hubs for
+  several organisations on one portal, and a public page to
+  verify certificates by QR code.
+keywords:
+  - certification
+  - credentials
+  - digital certificates
+  - certificate verification
+  - QR code
+  - Wikimedia
+license: MIT

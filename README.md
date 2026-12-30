@@ -3,6 +3,7 @@
 [![PHP Version](https://img.shields.io/badge/php-%3E%3D%208.0-8892BF.svg)](https://php.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://github.com/Zaidusyy)
+[![Software Heritage](https://archive.softwareheritage.org/badge/origin/https://github.com/Deoband-Community-Wikimedia/dcw-certificate-portal/)](https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/Deoband-Community-Wikimedia/dcw-certificate-portal)
 
 **DCW's Digital Certification Portal** is a highly secure, lightweight, and monolithic PHP application designed to bulk generate and distribute verifiable digital certificates. Originally designed to issue verifiable credentials to participants in DCW events, this application allows communities, educational institutions, and organisations to handle end-to-end credential workflows without relying on expensive SaaS infrastructure like Credly.
 
